@@ -6,7 +6,7 @@ build = "build.rs"
 edition = "2021"
 description = "rust interface to tskit"
 license = "MIT"
-homepage = "https://github.com/tskit-dev/tskit-rust"
+homepage = "https://tskit.dev"
 repository = "https://github.com/tskit-dev/tskit-rust"
 rust-version = "1.79.0"
 
