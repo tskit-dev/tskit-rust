@@ -44,8 +44,8 @@
 //! Some features are optional, and are activated by requesting them in your `Cargo.toml` file.
 //!
 //! * `provenance`
-//!     * Enables `provenance`
-//! * `derive` enables the following derive macros:
+//!     * Enables [`crate::provenance`]
+//! * `derive` enables derive macros for the following traits:
 //!     * [`crate::metadata::MutationMetadata`]
 //!     * [`crate::metadata::IndividualMetadata`]
 //!     * [`crate::metadata::SiteMetadata`]
@@ -56,6 +56,9 @@
 //!
 //!   To see these derive macros in action, take a look
 //!   [`here`](metadata).
+//!
+//!   (These traits can be manually implemented without the use
+//!   of derive macros.)
 //! * `unsafe_init` enables [`crate::TableCollection::new_from_raw`]
 //!         
 //! To add features to your `Cargo.toml` file:
