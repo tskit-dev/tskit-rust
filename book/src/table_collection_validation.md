@@ -7,5 +7,5 @@ We inherit this behavior from the C API.
 We can check that the tables contain valid data by:
 
 ```rust, noplaygound, ignore
-{{#include ../../tests/book_table_collection.rs:integrity_check}}
+{{#include ../../tskit/tests/book_table_collection.rs:integrity_check}}
 ```

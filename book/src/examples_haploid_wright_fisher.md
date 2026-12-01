@@ -9,5 +9,5 @@ In addition to `tskit`, the example uses:
 * [anyhow](https://crates.io/crates/anyhow) for error propagation.
 
 ```rust, noplayground, ignore
-{{#include ../../examples/haploid_wright_fisher.rs:haploid_wright_fisher}}
+{{#include ../../tskit/examples/haploid_wright_fisher.rs:haploid_wright_fisher}}
 ```

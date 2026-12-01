@@ -9,7 +9,7 @@ The API provides a set of iterators over the data in a tree.
 For example, to collect the siblings of each node into a vector:
 
 ```rust, noplaygound, ignore
-{{#include ../../tests/book_trees.rs:iterate_node_siblings}}
+{{#include ../../tskit/tests/book_trees.rs:iterate_node_siblings}}
 ```
 
 We may do the same calculation using API elements giving `&[NodeId]`
@@ -17,7 +17,7 @@ We may do the same calculation using API elements giving `&[NodeId]`
 This method more closely matches the `tskit-c` API.
 
 ```rust, noplaygound, ignore
-{{#include ../../tests/book_trees.rs:iterate_node_siblings_via_arrays}}
+{{#include ../../tskit/tests/book_trees.rs:iterate_node_siblings_via_arrays}}
 ```
 
 This approach is more complex:
@@ -34,5 +34,5 @@ paths at each step.
 We can have an intermediate level of complexity using getters from the tree arrays:
 
 ```rust, noplaygound, ignore
-{{#include ../../tests/book_trees.rs:iterate_node_siblings_via_array_getters}}
+{{#include ../../tskit/tests/book_trees.rs:iterate_node_siblings_via_array_getters}}
 ```

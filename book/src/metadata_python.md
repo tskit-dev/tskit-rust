@@ -21,11 +21,11 @@ The `tskit-rust` code repository contains an example of this in the `python/` su
 The module is shown in its entirety below:
 
 ```rust, noplaygound, ignore
-{{#include ../../python/tskit_glue/src/lib.rs}}
+{{#include ../../tskit/python/tskit_glue/src/lib.rs}}
 ```
 
 Using it in Python is just a matter of importing the module:
 
 ```python
-{{#include ../../python/test_bincode_metadata.py}}
+{{#include ../../tskit/python/test_bincode_metadata.py}}
 ```

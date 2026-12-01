@@ -1,73 +1,35 @@
-[package]
-name = "tskit"
-version = "0.17.0-alpha.0"
-authors = ["tskit developers <admin@tskit.dev>"]
-build = "build.rs"
+[workspace]
+resolver = "2"
+
+members = [
+    "tskit", 
+    "tskit-derive",
+]
+
+exclude = [
+    "python/tskit_glue",
+    "python/zerocopy"
+]
+
+[workspace.package]
 edition = "2021"
-description = "rust interface to tskit"
+rust-version = "1.85.1"
 license = "MIT"
 homepage = "https://tskit.dev"
 repository = "https://github.com/tskit-dev/tskit-rust"
-rust-version = "1.85.1"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-[lints.rust]
+[workspace.dependencies]
+serde = {version = "1.0.203", features = ["derive"]}
+serde_json = {version = "1.0.120"}
+bincode = {version="1.3.1"}
+
+[workspace.lints.rust]
 # Added for rust 1.80.0
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(doc_cfg)'] }
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = { level = "deny" }
 
 [profile.release]
 lto = "fat"
 codegen-units=1
-
-[dependencies]
-libc = "0.2.155"
-streaming-iterator = "0.1.5"
-tskit-derive = {version = "0.2.2", path = "tskit-derive", optional = true}
-serde_json = {version = "1.0.120", optional=true}
-bincode = {version="1.3.1", optional=true}
-serde = {version = "1.0.203", optional=true, features = ["derive"]}
-jiff = {version = "1.0.0", optional=true}
-
-[dev-dependencies]
-clap = {version = "4.4.6", features = ["derive"]}
-serde = {version = "*", features = ["derive"]}
-serde-pickle = "1.1.0"
-serde_json = {version = "*"}
-bincode = "*"
-rand = "0.8.6"
-rand_distr = "0.4.0"
-ordered-float = "5.3.0"
-
-[build-dependencies]
-bindgen = "0.73.2"
-cc = { version = "1.0", features = ["parallel"] }
-pkg-config = "0.3"
-
-[features]
-bindings = []
-unsafe_init = []
-provenance = ["dep:jiff"]
-derive = ["dep:tskit-derive", "dep:serde", "dep:serde_json", "dep:bincode"]
-
-[package.metadata.docs.rs]
-all-features = true
-rustdoc-args = ["--cfg", "doc_cfg"]
-
-# Not run during tests
-[[example]]
-name = "tree_traversals"
-
-[[example]]
-name = "json_metadata"
-required-features = ["derive"]
-
-[[example]]
-name = "bincode_metadata"
-required-features = ["derive"]
-
-[[example]]
-name = "manual_metadata_encoding"
-
-[[test]]
-name = "unsafe_init"
-required-features = ["bindings", "unsafe_init"]

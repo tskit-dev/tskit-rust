@@ -1,2 +1,2 @@
-{{#include ../../MIGRATION_GUIDE.md}}
+{{#include ../../tskit/MIGRATION_GUIDE.md}}
 
