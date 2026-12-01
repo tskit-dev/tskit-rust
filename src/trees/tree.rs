@@ -155,12 +155,6 @@ impl<'treeseq> Tree<'treeseq> {
         self.inner.roots()
     }
 
-    /// Return all roots as a vector.
-    #[deprecated(since = "0.16.2", note = "Use Tree::roots + Iterator::collect")]
-    pub fn roots_to_vec(&self) -> Vec<NodeId> {
-        self.roots().collect::<Vec<_>>()
-    }
-
     /// Return an iterator over [`NodeId`] in the current tree.
     /// The iterator proceeds from the tree roots and, for each root,
     /// consumes the iterator given by [`Tree::samples`].

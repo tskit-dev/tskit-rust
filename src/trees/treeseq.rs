@@ -618,36 +618,6 @@ impl TreeSequence {
         self.tables.samples_as_vector()
     }
 
-    /// Obtain a vector containing the indexes ("ids") of all nodes
-    /// satisfying a certain criterion.
-    ///
-    /// The provided implementation dispatches to
-    /// [`crate::NodeTable::create_node_id_vector`].
-    ///
-    /// # Parameters
-    ///
-    /// * `f`: a function.  The function is passed the current table
-    ///   collection and each [`crate::Node`].
-    ///   If `f` returns `true`, the index of that row is included
-    ///   in the return value.
-    ///
-    /// # Examples
-    ///
-    /// See [`crate::TableCollection::create_node_id_vector`].
-    #[deprecated(
-        since = "0.16.2",
-        note = "Prefer TreeSequence::node_iter and iterator operations"
-    )]
-    pub fn create_node_id_vector<'ts>(
-        &'ts self,
-        f: impl FnMut(&crate::Node<'ts>) -> bool,
-    ) -> Vec<crate::NodeId> {
-        self.node_iter()
-            .filter(f)
-            .map(|n| n.id())
-            .collect::<Vec<_>>()
-    }
-
     /// Obtain a [`crate::SiteRef`].
     ///
     /// # Return

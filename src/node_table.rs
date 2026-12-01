@@ -499,22 +499,6 @@ impl NodeTable {
             .collect::<Vec<_>>()
     }
 
-    /// Obtain a vector containing the indexes ("ids") of all nodes
-    /// satisfying a certain criterion.
-    #[deprecated(
-        since = "0.16.2",
-        note = "Prefer NodeTable::iter and iterator operations"
-    )]
-    pub fn create_node_id_vector<'t>(
-        &'t self,
-        mut f: impl FnMut(&crate::Node<'t>) -> bool,
-    ) -> Vec<NodeId> {
-        self.iter()
-            .filter(|row| f(row))
-            .map(|row| row.id())
-            .collect::<Vec<_>>()
-    }
-
     build_table_column_slice_getter!(
         /// Get the time column as a slice
         => time, time_slice, Time);
