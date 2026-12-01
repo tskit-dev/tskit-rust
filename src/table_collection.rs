@@ -1044,7 +1044,6 @@ impl TableCollection {
     /// specification.
     /// This formatting approach has been the most straightforward method
     /// for supporting round trips to/from a [`crate::provenance::ProvenanceTable`].
-    /// The implementations used here use the [`chrono`](https://docs.rs/chrono/latest/chrono/) crate.
     ///
     /// # Parameters
     ///
@@ -1052,7 +1051,6 @@ impl TableCollection {
     ///
     /// # Examples
     /// ```
-    ///
     /// let mut tables = tskit::TableCollection::new(1000.).unwrap();
     /// # #[cfg(feature = "provenance")] {
     /// tables.add_provenance(&String::from("Some provenance")).unwrap();
@@ -1073,9 +1071,9 @@ impl TableCollection {
     /// let timestamp = prov_ref.timestamp(0).unwrap();
     /// assert_eq!(timestamp, row_0.timestamp());
     ///
-    /// // You can get the `chrono` object back from the `String`:
+    /// // You can get time stamp objects back from the `String`:
     /// use core::str::FromStr;
-    /// let timestamp_string = chrono::DateTime::<chrono::Utc>::from_str(&timestamp).unwrap();
+    /// let timestamp_string = jiff::Timestamp::from_str(&timestamp).unwrap();
     ///
     /// // NOTE: we want to keep the record value to compare to what
     /// // is in the tree sequence. To do so we need to make a deep
