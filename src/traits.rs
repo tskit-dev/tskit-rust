@@ -183,16 +183,6 @@ pub trait TableColumn<I, T>:
         self.as_slice().get(usize::try_from(at).ok()?)
     }
 
-    /// Iterator over the data.
-    #[deprecated(since = "0.16.5", note = "use as_slice().iter()")]
-    fn iter<'a, 'b>(&'a self) -> impl Iterator<Item = &'b T>
-    where
-        'a: 'b,
-        T: 'b,
-    {
-        self.as_slice().iter()
-    }
-
     /// Column length
     fn len(&self) -> usize {
         self.as_slice().len()

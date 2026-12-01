@@ -1544,52 +1544,6 @@ impl TableCollection {
         self.nodes().samples_as_vector()
     }
 
-    /// Obtain a vector containing the indexes ("ids") of all nodes
-    /// satisfying a certain criterion.
-    ///
-    /// The provided implementation dispatches to
-    /// [`crate::NodeTable::create_node_id_vector`].
-    ///
-    /// # Parameters
-    ///
-    /// * `f`: a function.  The function is passed the current table
-    ///   collection and each [`crate::Node`].
-    ///   If `f` returns `true`, the index of that row is included
-    ///   in the return value.
-    ///
-    /// # Examples
-    ///
-    /// Get all nodes with time > 0.0:
-    ///
-    /// ```
-    /// let mut tables = tskit::TableCollection::new(100.).unwrap();
-    /// tables
-    ///     .add_node(tskit::NodeFlags::new_sample(), 0.0, tskit::PopulationId::NULL,
-    ///     tskit::IndividualId::NULL)
-    ///     .unwrap();
-    /// tables
-    ///     .add_node(tskit::NodeFlags::new_sample(), 1.0, tskit::PopulationId::NULL,
-    ///     tskit::IndividualId::NULL)
-    ///     .unwrap();
-    /// let samples = tables.create_node_id_vector(
-    ///     |row| row.time() > 0.,
-    /// );
-    /// assert_eq!(samples[0], 1);
-    /// ```
-    #[deprecated(
-        since = "0.16.2",
-        note = "Prefer TableCollection::node_iter and iterator operations"
-    )]
-    pub fn create_node_id_vector<'t>(
-        &'t self,
-        f: impl FnMut(&crate::Node<'t>) -> bool,
-    ) -> Vec<crate::NodeId> {
-        self.node_iter()
-            .filter(f)
-            .map(|row| row.id())
-            .collect::<Vec<_>>()
-    }
-
     /// Pointer to the low-level C type.
     pub fn as_ptr(&self) -> *const ll_bindings::tsk_table_collection_t {
         self.inner.as_ptr()
