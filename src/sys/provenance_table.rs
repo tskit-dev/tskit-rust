@@ -61,7 +61,7 @@ impl ProvenanceTable {
                 "empty provenance record".to_owned(),
             ));
         }
-        let timestamp = chrono::Utc::now().to_string();
+        let timestamp = jiff::Timestamp::now().to_string();
         let rv = unsafe {
             tsk_provenance_table_add_row(
                 self.as_mut(),
