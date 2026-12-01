@@ -532,7 +532,7 @@ dependencies = [
 
 [[package]]
 name = "tskit"
-version = "0.16.4"
+version = "0.17.0-alpha.0"
 dependencies = [
  "bincode",
  "bindgen",
