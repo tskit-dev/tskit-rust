@@ -15,33 +15,36 @@ use tskit::TreeFlags;
 use tskit::TreeSequence;
 use tskit::TreeSequenceFlags;
 
-#[cfg(feature = "bindings")]
+// NOTE: we allow unused variables so that clippy
+// doesn't give warnings when the bindings features
+// is not enabled.
+#[allow(unused_variables)]
 fn compare_preorder_to_c_api(tree: &tskit::Tree, node: NodeId, expected: &[NodeId]) {
-    let mut nodes: Vec<NodeId> = vec![
-        NodeId::NULL;
-        unsafe { tskit::bindings::tsk_tree_get_size_bound(tree.as_ll_ref()) }
-            as usize
-    ];
-    let mut num_nodes: tskit::bindings::tsk_size_t = 0;
-    let ptr = std::ptr::addr_of_mut!(num_nodes);
-    unsafe {
-        tskit::bindings::tsk_tree_preorder_from(
-            tree.as_ll_ref(),
-            if node == tree.virtual_root() {
-                -1
-            } else {
-                node.into()
-            },
-            nodes.as_mut_ptr() as *mut tskit::bindings::tsk_id_t,
-            ptr,
-        );
+    #[cfg(feature = "bindings")]
+    {
+        let mut nodes: Vec<NodeId> = vec![
+            NodeId::NULL;
+            unsafe { tskit::bindings::tsk_tree_get_size_bound(tree.as_ll_ref()) }
+                as usize
+        ];
+        let mut num_nodes: tskit::bindings::tsk_size_t = 0;
+        let ptr = std::ptr::addr_of_mut!(num_nodes);
+        unsafe {
+            tskit::bindings::tsk_tree_preorder_from(
+                tree.as_ll_ref(),
+                if node == tree.virtual_root() {
+                    -1
+                } else {
+                    node.into()
+                },
+                nodes.as_mut_ptr() as *mut tskit::bindings::tsk_id_t,
+                ptr,
+            );
+        }
+        assert_eq!(num_nodes as usize, expected.len());
+        assert_eq!(expected, &nodes[0..num_nodes as usize]);
     }
-    assert_eq!(num_nodes as usize, expected.len());
-    assert_eq!(expected, &nodes[0..num_nodes as usize]);
 }
-
-#[cfg(not(feature = "bindings"))]
-fn compare_preorder_to_c_api(_tree: &tskit::Tree, _node: NodeId, _expected: &[NodeId]) {}
 
 pub fn make_small_table_collection() -> TableCollection {
     let mut tables = TableCollection::new(1000.).unwrap();
