@@ -66,7 +66,7 @@ The goal here is not to have high *test* coverage of the C API, as it is up to t
 
 ## Change log
 
-See [here](https://github.com/tskit-dev/tskit-rust/blob/main/CHANGELOG.md).
+See [here](https://github.com/tskit-dev/tskit-rust/blob/main/tskit/CHANGELOG.md).
 
 ### Updating the change log.
 

@@ -1,1 +1,1 @@
-{{#include ../../CHANGELOG.md}}
+{{#include ../../tskit/CHANGELOG.md}}

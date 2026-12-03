@@ -3,5 +3,5 @@
 The contents of the crate prelude are:
 
 ```rust, noplayground, ignore
-{{#include ../../src/prelude.rs}}
+{{#include ../../tskit/src/prelude.rs}}
 ```

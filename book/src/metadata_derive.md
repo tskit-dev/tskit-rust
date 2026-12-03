@@ -7,7 +7,7 @@ Using the `tskit` cargo feature `derive`, we can use procedural macros to define
 Here, we define a metadata type for a mutation table:
 
 ```rust, noplayground, ignore
-{{#include ../../tests/book_metadata.rs:metadata_derive}}
+{{#include ../../tskit/tests/book_metadata.rs:metadata_derive}}
 ```
 
 We require that you also manually specify the `serde` derive macros because the metadata API

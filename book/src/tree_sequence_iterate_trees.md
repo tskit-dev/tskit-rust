@@ -3,7 +3,7 @@
 To iterate over trees left-to-right:
 
 ```rust, noplaygound, ignore
-{{#include ../../tests/book_trees.rs:iterate_trees}}
+{{#include ../../tskit/tests/book_trees.rs:iterate_trees}}
 ```
 
 This API depends on traits most easily brought into scope via the crate prelude:

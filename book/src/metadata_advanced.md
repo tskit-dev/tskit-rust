@@ -11,13 +11,13 @@ for some rows not having metadata:
 Therefore:
 
 ```rust, noplayground, ignore
-{{#include ../../tests/book_metadata.rs:metadata_bulk_decode_lending_iter}}
+{{#include ../../tskit/tests/book_metadata.rs:metadata_bulk_decode_lending_iter}}
 ```
   
 To filter out rows without metadata:
 
 ```rust, noplayground, ignore
-{{#include ../../tests/book_metadata.rs:metadata_bulk_decode_lending_iter_with_filter}}
+{{#include ../../tskit/tests/book_metadata.rs:metadata_bulk_decode_lending_iter_with_filter}}
 ```
 
 The first method gives `Vec<Option<MutationMetadata>>`.

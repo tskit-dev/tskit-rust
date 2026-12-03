@@ -13,13 +13,13 @@ and instead just unwrap them.
 ### Adding rows
 
 ```rust, noplaygound, ignore
-{{#include ../../tests/book_trees.rs:build_tables}}
+{{#include ../../tskit/tests/book_trees.rs:build_tables}}
 ```
 
 ### Sorting
 
 ```rust, noplaygound, ignore
-{{#include ../../tests/book_trees.rs:sort_tables}}
+{{#include ../../tskit/tests/book_trees.rs:sort_tables}}
 ```
 
 See the [API docs](https://docs.rs) for the details of sorting.
@@ -29,13 +29,13 @@ Only tables with strict sorting requirements are affected.
 ### Indexing
 
 ```rust, noplaygound, ignore
-{{#include ../../tests/book_trees.rs:index_tables}}
+{{#include ../../tskit/tests/book_trees.rs:index_tables}}
 ```
 
 ### Create the tree sequence
 
 ```rust, noplaygound, ignore
-{{#include ../../tests/book_trees.rs:create_tree_sequence}}
+{{#include ../../tskit/tests/book_trees.rs:create_tree_sequence}}
 ```
 
 Notes:
