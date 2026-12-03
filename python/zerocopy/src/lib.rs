@@ -18,16 +18,17 @@ fn tables_roundtrip() {
         assert_eq!(rv, 0);
         let tables_ptr = std::ptr::NonNull::new(tables_ptr).unwrap();
         // Not null and initialized w/o error
-        let mut tables = unsafe { tskit::TableCollection::new_from_raw(tables_ptr) }.unwrap();
+        let mut tables = std::mem::ManuallyDrop::new(
+            unsafe { tskit::TableCollection::new_from_raw(tables_ptr) }.unwrap(),
+        );
         let _ = tables.add_node(0, 0.0, -1, -1).unwrap();
 
-        let tables_ptr = tables.into_mut_ptr().unwrap();
         // Not null (the NonNull unwrapped on the previous line)
-        let rv = unsafe { tsk_table_collection_free(tables_ptr.as_ptr()) };
+        let rv = unsafe { tsk_table_collection_free(tables.as_mut_ptr()) };
         assert_eq!(rv, 0);
 
         // The pointer was allocated with PyMem_Malloc, so this is the correct free fn
-        unsafe { pyo3::ffi::PyMem_Free(tables_ptr.as_ptr().cast::<std::ffi::c_void>()) };
+        unsafe { pyo3::ffi::PyMem_Free(tables.as_mut_ptr().cast::<std::ffi::c_void>()) };
     });
 }
 
@@ -62,15 +63,14 @@ fn treeseq_roundtrip() {
 
         let treeseq = tables.tree_sequence(0).unwrap();
 
-        let tables = treeseq.dump_tables().unwrap();
+        let mut tables = std::mem::ManuallyDrop::new(treeseq.dump_tables().unwrap());
 
-        let tables_ptr = tables.into_mut_ptr().unwrap();
         // Not null (the NonNull unwrapped on the previous line)
-        let rv = unsafe { tsk_table_collection_free(tables_ptr.as_ptr()) };
+        let rv = unsafe { tsk_table_collection_free(tables.as_mut_ptr()) };
         assert_eq!(rv, 0);
 
         // The pointer was allocated with PyMem_Malloc, so this is the correct free fn
-        unsafe { pyo3::ffi::PyMem_Free(tables_ptr.as_ptr().cast::<std::ffi::c_void>()) };
+        unsafe { pyo3::ffi::PyMem_Free(tables.as_mut_ptr().cast::<std::ffi::c_void>()) };
     });
 }
 
@@ -93,13 +93,13 @@ fn test_treeseq_new_from_raw() {
         };
         assert_eq!(rv, 0);
         let ptr = std::ptr::NonNull::new(treeseq).unwrap();
-        let rs_treeseq = unsafe { tskit::TreeSequence::new_from_raw(ptr) }.unwrap();
+        let mut rs_treeseq =
+            std::mem::ManuallyDrop::new(unsafe { tskit::TreeSequence::new_from_raw(ptr) }.unwrap());
         assert_eq!(rs_treeseq.nodes().num_rows(), 1);
-        let mut ptr = rs_treeseq.into_mut_ptr().unwrap();
-        let rv = unsafe { tskit::bindings::tsk_treeseq_free(ptr.as_mut()) };
+        let rv = unsafe { tskit::bindings::tsk_treeseq_free(rs_treeseq.as_mut_ptr()) };
         assert_eq!(rv, 0);
         unsafe {
-            pyo3::ffi::PyMem_Free(ptr.as_ptr() as *mut std::ffi::c_void);
+            pyo3::ffi::PyMem_Free(rs_treeseq.as_mut_ptr() as *mut std::ffi::c_void);
         }
     });
 }

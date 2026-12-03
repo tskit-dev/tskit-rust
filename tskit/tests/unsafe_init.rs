@@ -116,6 +116,21 @@ fn nonowning_tables() {
 }
 
 #[test]
+fn nonowning_tables_manuallydrop() {
+    let nn = setup_empty_tables();
+    let mut tables = std::mem::ManuallyDrop::new(unsafe {
+        tskit::TableCollection::new_borrowed_from_raw(nn).unwrap()
+    });
+    // Here, tables does NOT OWN the pointer!
+    // Therefore we need to do manual work to teardown data structures and free memory!
+    assert_eq!(tables.sequence_length(), 100.);
+    touch_tables(&tables);
+    let code = unsafe { tsk_table_collection_free(tables.as_mut_ptr()) };
+    assert_eq!(code, 0);
+    unsafe { libc::free(tables.as_mut_ptr() as *mut libc::c_void) }
+}
+
+#[test]
 fn nonowning_tables_teardown_via_ptr() {
     let nn = setup_empty_tables();
     let mut tables = unsafe { tskit::TableCollection::new_borrowed_from_raw(nn).unwrap() };
@@ -208,12 +223,14 @@ fn nonowning_treeseq_encapsulation() {
     // Basic illustration of creating an idiomatic rust
     // type that does not own its underlying pointer.
     struct Holder {
-        ts: tskit::TreeSequence,
+        ts: std::mem::ManuallyDrop<tskit::TreeSequence>,
     }
 
     impl Holder {
         unsafe fn new_borrowed_from_raw(ptr: std::ptr::NonNull<tsk_treeseq_t>) -> Self {
-            let ts = unsafe { tskit::TreeSequence::new_borrowed_from_raw(ptr) }.unwrap();
+            let ts = std::mem::ManuallyDrop::new(
+                unsafe { tskit::TreeSequence::new_borrowed_from_raw(ptr) }.unwrap(),
+            );
             Self { ts }
         }
     }
