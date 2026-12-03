@@ -717,11 +717,13 @@ impl TreeSequence {
     /// # Safety
     ///
     /// * The pointee must be initialized via the tskit-C API.
-    /// * The memory allocated to `ptr` **must** be freed by converting the returned tree sequence
-    ///   back to a pointer via [``TableCollection::into_mut_ptr``], tearing down the tree
-    ///   sequence, and then calling the appropriate method to free the allocation.
+    /// * The data pointer to by `ptr` **must** be torn down via
+    ///   [`crate::bindings::tsk_treeseq_free`].
+    /// * The memory allocated to `ptr` **must** be freed by the appropriate function.
+    ///   (For example, [`libc::free`] if [`libc::malloc`] was the allocator).
     ///
     /// Note that various forms of encapsulation can be used to handle the safety requirements.
+    /// ([`std::mem::ManuallyDrop`] is especially useful.)
     #[cfg(feature = "unsafe_init")]
     pub unsafe fn new_from_raw(
         ptr: std::ptr::NonNull<ll_bindings::tsk_treeseq_t>,
@@ -744,10 +746,11 @@ impl TreeSequence {
     ///   and the resulting pointer be used for teardown ([`crate::bindings::tsk_treeseq_free`])
     ///   and returning memory to the system using the appropriate "free" function.
     /// * If the pointer to [`crate::bindings::tsk_treeseq_t`] was initialized in a manner such
-    ///   that it owns its underling table collection AND the table collection was not allocated
+    ///   that it owns its underlying table collection AND the table collection was not allocated
     ///   with malloc, then that table collection must be torn down, its memory free'd using
     ///   the appropriate function, and the tree sequence table pointer must be set to NULL
     ///   prior to calling [`crate::bindings::tsk_treeseq_free`].
+    ///   For examples, see `unsafe_init.rs` in the unit test folder for this crate.
     #[cfg(feature = "unsafe_init")]
     pub unsafe fn new_borrowed_from_raw(
         ptr: std::ptr::NonNull<ll_bindings::tsk_treeseq_t>,
