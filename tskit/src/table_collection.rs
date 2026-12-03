@@ -1828,14 +1828,15 @@ impl TableCollection {
     /// # Safety
     ///
     /// * The pointee must be initialized via the tskit-C API.
-    /// * The memory allocated to `ptr` **must** be freed by converting the returned tables
-    ///   back to a pointer via [``TableCollection::into_mut_ptr``], tearing down the table
-    ///   collection, and then calling the appropriate method to free the allocation.
+    /// * The data pointer to by `ptr` **must** be torn down via
+    ///   [`crate::bindings::tsk_table_collection_free`].
+    /// * The memory allocated to `ptr` **must** be freed by the appropriate function.
+    ///   (For example, [`libc::free`] if [`libc::malloc`] was the allocator).
     /// * The returned tables **must not** be used to initialize a [``crate::TreeSequence``] that is
     ///   then allowed to `drop` on its own!
-    ///   Rather, the tables must be dumped, converted into a pointer, etc., as described above.
     ///
     /// Note that various forms of encapsulation can be used to handle the safety requirements.
+    /// ([`std::mem::ManuallyDrop`] is especially useful.)
     ///
     /// # Example
     ///
@@ -1850,11 +1851,14 @@ impl TableCollection {
     /// let rv = unsafe { tsk_table_collection_init(ptr, 0) };
     /// assert_eq!(rv, 0);
     /// let ptr = unsafe{ std::ptr::NonNull::new(ptr) }.unwrap();
-    /// let tables = unsafe { tskit::TableCollection::new_from_raw(ptr) }.unwrap();
-    /// let ptr = tables.into_mut_ptr().unwrap();
-    /// let rv = unsafe { tsk_table_collection_free(ptr.as_ptr()) };
+    ///
+    /// // We use ManuallyDrop to prevent TableCollection::drop from running.
+    /// let mut tables = std::mem::ManuallyDrop::new(unsafe { tskit::TableCollection::new_from_raw(ptr) }.unwrap());
+    /// // Since our tables will not drop, we must handle teardown and free'ing memory
+    /// // manually:
+    /// let rv = unsafe { tsk_table_collection_free(tables.as_mut_ptr()) };
     /// assert_eq!(rv, 0);
-    /// unsafe { libc::free(ptr.as_ptr() as *mut libc::c_void) };
+    /// unsafe { libc::free(tables.as_mut_ptr() as *mut libc::c_void) };
     /// # }
     /// ```
     #[cfg(feature = "unsafe_init")]
@@ -1867,11 +1871,10 @@ impl TableCollection {
     /// # Safety
     ///
     /// * The pointee must be initialized via the tskit-C API.
-    /// * If the pointer to [`crate::bindings::tsk_table_collection_t`] was not allocated by malloc,
-    ///   then the instance of `self` must not be allowed to drop on its own.
-    ///   Instead, the instance must be converted to a raw pointer via [`TableCollection::into_mut_ptr`]
-    ///   and the resulting pointer be used for teardown ([`crate::bindings::tsk_table_collection_free`])
-    ///   and returning memory to the system using the appropriate "free" function.
+    /// * The returned item **must** not be allowed to drop on its own!
+    ///   Rather, the owner of the pointer will be responsible for cleanup.
+    ///   [`std::mem::ManuallyDrop`] can be used to prevent the returned value
+    ///   from dropping.
     #[cfg(feature = "unsafe_init")]
     pub unsafe fn new_borrowed_from_raw(
         ptr: std::ptr::NonNull<ll_bindings::tsk_table_collection_t>,

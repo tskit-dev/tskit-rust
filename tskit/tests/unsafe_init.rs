@@ -176,6 +176,33 @@ fn owning_treeseq_manual_tables_teardown() {
 }
 
 #[test]
+fn owning_treeseq_manual_tables_teardown_manuallydrop() {
+    // This is a tricky case:
+    // We are pretending that the tree sequence both owns its table collection
+    // pointer AND that the pointer to those tables was NOT allocated by malloc.
+    // In this case, we need to turn our rust object into its raw pointer
+    // and then tear down / deallocate the underlying table collection,
+    // then set the tables pointer to `std::ptr::null_mut` BEFORE tearing
+    // down and freeing the tree sequence allocation.
+    let ll_ts = setup_empty_treeseq_owning_tables();
+
+    // We use ManuallyDrop to prevent TreeSequence::drop from running
+    let mut ts =
+        std::mem::ManuallyDrop::new(unsafe { tskit::TreeSequence::new_from_raw(ll_ts) }.unwrap());
+    let ts_ptr = ts.as_mut_ptr();
+    unsafe {
+        let raw_tables = (*ts_ptr).tables;
+        tsk_table_collection_free(raw_tables);
+        libc::free(raw_tables as *mut libc::c_void);
+        (*ts_ptr).tables = std::ptr::null_mut();
+    }
+    unsafe {
+        tsk_treeseq_free(ts_ptr);
+        libc::free(ts_ptr as *mut libc::c_void)
+    }
+}
+
+#[test]
 fn owning_treeseq_manual_tables_teardown_via_internal_ptr() {
     // Same as above but this is more amenable to a Drop implementation
     let ll_ts = setup_empty_treeseq_owning_tables();
